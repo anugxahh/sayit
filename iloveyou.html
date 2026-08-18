@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>a question :)</title>
+<style>
+  :root{
+    --blush: #ffe4ec;
+    --blush-deep: #ffc2d6;
+    --rose: #ff6f91;
+    --rose-deep: #e8467a;
+    --plum: #4a1942;
+    --cream: #fff9f6;
+    --gold: #ffcf6b;
+  }
+
+  *{box-sizing:border-box;}
+
+  html,body{
+    margin:0;
+    padding:0;
+    height:100%;
+    height:100dvh;
+    overflow:hidden;
+    overscroll-behavior:none;
+    font-family:'Segoe UI', system-ui, sans-serif;
+    background: radial-gradient(circle at 50% 20%, var(--blush) 0%, var(--blush-deep) 55%, var(--rose) 130%);
+    touch-action: manipulation;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @font-face{
+    font-family:'GreatVibesFallback';
+    src:local('Brush Script MT');
+  }
+
+  .stage{
+    position:relative;
+    width:100%;
+    height:100%;
+    height:100dvh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:20px 16px;
+  }
+
+  .hearts-bg{
+    position:absolute;
+    inset:0;
+    overflow:hidden;
+    pointer-events:none;
+    z-index:0;
+  }
+
+  .float-heart{
+    position:absolute;
+    bottom:-10%;
+    font-size:22px;
+    color:var(--rose-deep);
+    opacity:0.35;
+    animation: rise linear infinite;
+    filter:drop-shadow(0 0 6px rgba(255,255,255,0.4));
+  }
+
+  @keyframes rise{
+    0%{ transform: translateY(0) translateX(0) rotate(0deg); opacity:0; }
+    10%{ opacity:0.4; }
+    100%{ transform: translateY(-115vh) translateX(var(--drift, 20px)) rotate(360deg); opacity:0; }
+  }
+
+  .card{
+    position:relative;
+    z-index:2;
+    max-width:480px;
+    width:100%;
+  }
+
+  .eyebrow{
+    letter-spacing: 0.35em;
+    text-transform:uppercase;
+    font-size:11px;
+    color:var(--rose-deep);
+    font-weight:700;
+    margin-bottom:14px;
+    opacity:0.8;
+  }
+
+  .heart-mark{
+    font-size:44px;
+    display:inline-block;
+    margin-bottom:6px;
+    animation: pulse 1.6s ease-in-out infinite;
+    filter: drop-shadow(0 6px 14px rgba(232,70,122,0.35));
+  }
+
+  @keyframes pulse{
+    0%,100%{ transform:scale(1); }
+    50%{ transform:scale(1.12); }
+  }
+
+  h1{
+    font-family: Georgia, 'Times New Roman', serif;
+    font-style:italic;
+    font-weight:700;
+    font-size:clamp(28px, 6vw, 46px);
+    color:var(--plum);
+    margin: 6px 0 8px;
+    line-height:1.15;
+  }
+
+  h1 span{
+    color:var(--rose-deep);
+    font-style:normal;
+  }
+
+  .sub{
+    font-size:15px;
+    color:#8a4a63;
+    margin-bottom:34px;
+    max-width:360px;
+    margin-left:auto;
+    margin-right:auto;
+  }
+
+  .btn-row{
+    position:relative;
+    display:flex;
+    gap:18px;
+    justify-content:center;
+    align-items:center;
+    min-height:140px;
+  }
+
+  button{
+    border:none;
+    cursor:pointer;
+    font-family:inherit;
+    font-weight:700;
+    border-radius:999px;
+    padding:16px 34px;
+    font-size:16px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .yes-btn{
+    background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+    color:white;
+    box-shadow: 0 10px 24px rgba(232,70,122,0.45);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, font-size 0.2s ease, padding 0.2s ease;
+  }
+  .yes-btn:hover{
+    transform: translateY(-2px) scale(1.04);
+    box-shadow: 0 14px 30px rgba(232,70,122,0.55);
+  }
+  .yes-btn:active{ transform: scale(0.97); }
+
+  .no-btn{
+    background: white;
+    color:#b85a78;
+    border:2px solid var(--blush-deep);
+    position: relative;
+  }
+  .no-btn.escaping{
+    position:fixed;
+    z-index: 5;
+  }
+
+  .no-btn:hover{
+    background:#fff5f8;
+  }
+
+  .no-caption{
+    font-size:12px;
+    color:#c47f95;
+    margin-top:10px;
+    min-height:16px;
+    opacity:0.9;
+  }
+
+  /* YES state */
+  .yes-screen{
+    display:none;
+    z-index:3;
+    position:relative;
+    animation: pop 0.5s cubic-bezier(.2,1.4,.4,1);
+  }
+  .yes-screen.show{ display:block; }
+  .ask-screen.hide{ display:none; }
+
+  @keyframes pop{
+    0%{ transform: scale(0.7); opacity:0; }
+    100%{ transform: scale(1); opacity:1; }
+  }
+
+  .yes-screen .heart-mark{ font-size:60px; }
+
+  .tag{
+    display:inline-block;
+    margin-top:22px;
+    background: rgba(255,255,255,0.6);
+    border:1px solid var(--blush-deep);
+    padding:8px 18px;
+    border-radius:999px;
+    font-size:13px;
+    color:var(--rose-deep);
+    font-weight:600;
+  }
+
+  canvas#confetti{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:4;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .float-heart, .heart-mark{ animation:none !important; }
+  }
+
+  @media (max-width: 480px){
+    .eyebrow{ font-size:10px; letter-spacing:0.28em; margin-bottom:10px; }
+    .heart-mark{ font-size:36px; }
+    .yes-screen .heart-mark{ font-size:46px; }
+    h1{ font-size:clamp(24px, 8vw, 32px); margin:4px 0 8px; }
+    .sub{ font-size:14px; margin-bottom:26px; max-width:280px; }
+    .btn-row{ gap:14px; min-height:120px; }
+    button{ padding:14px 26px; font-size:15px; }
+    .no-caption{ font-size:11px; padding:0 12px; }
+    .tag{ font-size:12px; padding:7px 14px; }
+  }
+
+  @media (max-width: 340px){
+    .btn-row{ flex-direction:column; gap:16px; min-height:150px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hearts-bg" id="heartsBg"></div>
+<canvas id="confetti"></canvas>
+
+<div class="stage">
+
+  <div class="card ask-screen" id="askScreen">
+    <div class="eyebrow">a very important question</div>
+    <div class="heart-mark">💗</div>
+    <h1>will you be my <span>girlfriend?</span></h1>
+    <div class="sub">no pressure or anything, but I've been meaning to ask this for a while now.</div>
+
+    <div class="btn-row">
+      <button class="yes-btn" id="yesBtn">yes 🥹</button>
+      <button class="no-btn" id="noBtn">no</button>
+    </div>
+    <div class="no-caption" id="noCaption">&nbsp;</div>
+  </div>
+
+  <div class="card yes-screen" id="yesScreen">
+    <div class="heart-mark">🎉💗🎉</div>
+    <h1>she said <span>yes!</span></h1>
+    <div class="sub">best decision you've made all year. I'm smiling so hard right now.</div>
+    <div class="tag">now official ✨</div>
+  </div>
+
+</div>
+
+<script>
+  // ---------- floating background hearts ----------
+  const heartsBg = document.getElementById('heartsBg');
+  const heartChars = ['💗','💕','💖','❤️','💞'];
+  function spawnHeart(){
+    const h = document.createElement('div');
+    h.className = 'float-heart';
+    h.textContent = heartChars[Math.floor(Math.random()*heartChars.length)];
+    const left = Math.random()*100;
+    const duration = 8 + Math.random()*7;
+    const size = 14 + Math.random()*18;
+    const drift = (Math.random()*80 - 40) + 'px';
+    h.style.left = left + '%';
+    h.style.fontSize = size + 'px';
+    h.style.animationDuration = duration + 's';
+    h.style.setProperty('--drift', drift);
+    heartsBg.appendChild(h);
+    setTimeout(()=> h.remove(), duration*1000 + 500);
+  }
+  setInterval(spawnHeart, 450);
+  for(let i=0;i<10;i++) setTimeout(spawnHeart, i*200);
+
+  // ---------- dodging No button ----------
+  const noBtn = document.getElementById('noBtn');
+  const yesBtn = document.getElementById('yesBtn');
+  const btnRow = document.querySelector('.btn-row');
+  const noCaption = document.getElementById('noCaption');
+
+  const captions = [
+    "are you sure?",
+    "really sure??",
+    "think about it...",
+    "last chance!",
+    "you might regret this",
+    "c'mon now",
+    "the yes button is right there",
+    "okay this is just mean",
+    "it's not going to get easier to click",
+    "just say yes 🥺"
+  ];
+  let dodgeCount = 0;
+  let escaping = false;
+
+  const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+
+  function moveNoButton(){
+    dodgeCount++;
+    if(!escaping){
+      escaping = true;
+      noBtn.classList.add('escaping');
+      const rect = noBtn.getBoundingClientRect();
+      noBtn.style.left = rect.left + 'px';
+      noBtn.style.top = rect.top + 'px';
+      noBtn.style.width = rect.width + 'px';
+    }
+    const margin = 16;
+    const topSafe = 16;                       // keep clear of status bar / notch
+    const bottomSafe = window.innerHeight * 0.06; // keep clear of home indicator
+    const btnW = noBtn.offsetWidth;
+    const btnH = noBtn.offsetHeight;
+    const maxX = Math.max(margin, window.innerWidth - btnW - margin);
+    const maxY = Math.max(topSafe, window.innerHeight - btnH - bottomSafe);
+    const newX = margin + Math.random()*(maxX - margin);
+    const newY = topSafe + Math.random()*(maxY - topSafe);
+    noBtn.style.left = newX + 'px';
+    noBtn.style.top = newY + 'px';
+
+    // grow the yes button a little each time, for fun
+    const growth = Math.min(dodgeCount * 2, 40);
+    yesBtn.style.fontSize = (16 + growth*0.5) + 'px';
+    yesBtn.style.padding = (16 + growth*0.4) + 'px ' + (34 + growth) + 'px';
+
+    noCaption.textContent = captions[Math.min(dodgeCount-1, captions.length-1)];
+  }
+
+  if(isTouchDevice){
+    // touch devices: dodge on tap only, no hover handler to avoid double-fire
+    noBtn.addEventListener('touchstart', function(e){
+      e.preventDefault();
+      moveNoButton();
+    }, {passive:false});
+    noBtn.addEventListener('click', function(e){ e.preventDefault(); });
+  } else {
+    noBtn.addEventListener('mouseenter', moveNoButton);
+    noBtn.addEventListener('click', function(e){
+      e.preventDefault();
+      moveNoButton();
+    });
+  }
+
+  // ---------- Yes click ----------
+  const askScreen = document.getElementById('askScreen');
+  const yesScreen = document.getElementById('yesScreen');
+
+  yesBtn.addEventListener('click', function(){
+    askScreen.classList.add('hide');
+    yesScreen.classList.add('show');
+    launchConfetti();
+  });
+
+  // ---------- confetti ----------
+  const canvas = document.getElementById('confetti');
+  const ctx = canvas.getContext('2d');
+  function resizeCanvas(){
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  const confettiColors = ['#ff6f91','#e8467a','#ffcf6b','#ffe4ec','#ffffff','#c9184a'];
+  let particles = [];
+
+  function launchConfetti(){
+    particles = [];
+    const count = 140;
+    for(let i=0;i<count;i++){
+      particles.push({
+        x: canvas.width/2 + (Math.random()*200-100),
+        y: canvas.height*0.35,
+        vx: (Math.random()*2-1)*6,
+        vy: -(Math.random()*8+4),
+        gravity: 0.25,
+        size: 6 + Math.random()*6,
+        color: confettiColors[Math.floor(Math.random()*confettiColors.length)],
+        rot: Math.random()*360,
+        vrot: (Math.random()*10-5),
+        shape: Math.random() > 0.5 ? 'rect' : 'heart',
+        life: 0
+      });
+    }
+    requestAnimationFrame(animateConfetti);
+  }
+
+  function drawHeartShape(x,y,size,color,rot){
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(rot*Math.PI/180);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    const s = size/2;
+    ctx.moveTo(0, s*0.6);
+    ctx.bezierCurveTo(s, -s*0.4, s*1.6, s*0.6, 0, s*1.4);
+    ctx.bezierCurveTo(-s*1.6, s*0.6, -s, -s*0.4, 0, s*0.6);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function animateConfetti(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    let alive = false;
+    particles.forEach(p=>{
+      p.life++;
+      p.vy += p.gravity;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vrot;
+      if(p.y < canvas.height + 40 && p.life < 260){
+        alive = true;
+        if(p.shape === 'rect'){
+          ctx.save();
+          ctx.translate(p.x,p.y);
+          ctx.rotate(p.rot*Math.PI/180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size/2, -p.size/4, p.size, p.size/2);
+          ctx.restore();
+        } else {
+          drawHeartShape(p.x, p.y, p.size, p.color, p.rot);
+        }
+      }
+    });
+    if(alive){
+      requestAnimationFrame(animateConfetti);
+    } else {
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+    }
+  }
+</script>
+
+</body>
+</html>S
